@@ -1,45 +1,44 @@
-Overview
-========
+# build-ELT-with-airflow
 
-Welcome to Astronomer! This project was generated after you ran 'astro dev init' using the Astronomer CLI. This readme describes the contents of the project, as well as how to run Apache Airflow on your local machine.
+A learning project for **Apache Airflow 3**. It's an end-to-end ELT pipeline
+that moves the Olist e-commerce dataset from an **existing MySQL container**
+(`mysql-8.0.36`) into a **PostgreSQL warehouse**, orchestrated by Airflow
+(Astro CLI, Runtime 3.2 / Airflow 3.2.2).
 
-Project Contents
-================
+**Read the full guide: [docs/AIRFLOW_LEARNING_GUIDE.md](docs/AIRFLOW_LEARNING_GUIDE.md)**
+· 🇻🇳 Tiếng Việt: [docs/AIRFLOW_LEARNING_GUIDE.vi.md](docs/AIRFLOW_LEARNING_GUIDE.vi.md)
 
-Your Astro project contains the following files and folders:
+## Quick start (Windows PowerShell)
 
-- dags: This folder contains the Python files for your Airflow DAGs. By default, this directory includes one example DAG:
-    - `example_astronauts`: This DAG shows a simple ETL pipeline example that queries the list of astronauts currently in space from the Open Notify API and prints a statement for each astronaut. The DAG uses the TaskFlow API to define tasks in Python, and dynamic task mapping to dynamically print a statement for each astronaut. For more on how this DAG works, see our [Getting started tutorial](https://www.astronomer.io/docs/learn/get-started-with-airflow).
-- Dockerfile: This file contains a versioned Astro Runtime Docker image that provides a differentiated Airflow experience. If you want to execute other commands or overrides at runtime, specify them here.
-- include: This folder contains any additional files that you want to include as part of your project. It is empty by default.
-- packages.txt: Install OS-level packages needed for your project by adding them to this file. It is empty by default.
-- requirements.txt: Install Python packages needed for your project by adding them to this file. It is empty by default.
-- plugins: Add custom or community plugins for your project to this file. It is empty by default.
-- airflow_settings.yaml: Use this local-only file to specify Airflow Connections, Variables, and Pools instead of entering them in the Airflow UI as you develop DAGs in this project.
+```bash
+.\scripts\setup.ps1 network
+```
 
-Deploy Your Project Locally
-===========================
+```bash
+astro dev start
+```
 
-Start Airflow on your local machine by running 'astro dev start'.
+The first command creates `elt_mysql_net` and attaches `mysql-8.0.36` to it
+(one time only). The second builds and starts Airflow and the `de_psql`
+warehouse.
 
-This command will spin up five Docker containers on your machine, each for a different Airflow component:
+- Airflow UI: http://localhost:8080
+- Warehouse: `localhost:5433`, db `postgres`, user `admin` / `admin`
+- Then trigger `01_taskflow_fundamentals`, then `02_el_full_refresh`. 04 and 05
+  follow automatically through Assets.
 
-- Postgres: Airflow's Metadata Database
-- Scheduler: The Airflow component responsible for monitoring and triggering tasks
-- DAG Processor: The Airflow component responsible for parsing DAGs
-- API Server: The Airflow component responsible for serving the Airflow UI and API
-- Triggerer: The Airflow component responsible for triggering deferred tasks
+## The DAGs (one lesson each)
 
-When all five containers are ready the command will open the browser to the Airflow UI at http://localhost:8080/. You should also be able to access your Postgres Database at 'localhost:5432/postgres' with username 'postgres' and password 'postgres'.
+| DAG | Main concepts |
+|---|---|
+| `01_taskflow_fundamentals` | TaskFlow, XCom, Jinja, params, variables |
+| `02_el_full_refresh` | custom hook/operator/sensor, dynamic mapping, pools, assets, build-and-swap idempotency |
+| `03_incremental_orders` | data intervals, delete+insert, UPSERT, short-circuit, **backfill** |
+| `04_transform_warehouse` | asset scheduling, SQL files, TaskGroups, setup/teardown |
+| `05_data_quality` | SQL check operators, branching, trigger rules |
+| `06_file_ingestion` | deferrable FileSensor, triggerer, file validation and quarantine |
+| `07_dynamic_mapping_patterns` | expand / expand_kwargs / map / mapped task groups / map-reduce |
+| `08_reliability_and_alerting` | retries, timeouts, callbacks, notifier, **Deadline Alerts**, watcher pattern |
+| `09_master_orchestrator` | TriggerDagRunOperator, `@task.sensor`, controller DAG |
 
-Note: If you already have either of the above ports allocated, you can either [stop your existing Docker containers or change the port](https://www.astronomer.io/docs/astro/cli/troubleshoot-locally#ports-are-not-available-for-my-local-airflow-webserver).
-
-Deploy Your Project to Astronomer
-=================================
-
-If you have an Astronomer account, pushing code to a Deployment on Astronomer is simple. For deploying instructions, refer to Astronomer documentation: https://www.astronomer.io/docs/astro/deploy-code/
-
-Contact
-=======
-
-The Astronomer CLI is maintained with love by the Astronomer team. To report a bug or suggest a change, reach out to our support.
+Tests: `astro dev pytest` · Parse check: `astro dev parse`

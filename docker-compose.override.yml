@@ -1,4 +1,27 @@
-﻿services:
+# =============================================================================
+# docker-compose.override.yml
+# -----------------------------------------------------------------------------
+# The Astro CLI GENERATES the main docker-compose file at runtime (it is never
+# written to disk in this repo). On `astro dev start` it merges THIS file on
+# top of that generated file, so here we only declare what we want to ADD:
+#
+#   1. `de_psql`  - the PostgreSQL *data warehouse* (target of our ELT).
+#                   (Astro's own `postgres` service is the Airflow METADATA DB -
+#                   never put business data there.)
+#   2. `elt_mysql_net` - an EXTERNAL Docker network that your already-running
+#                   `mysql-8.0.36` container is attached to. We do NOT create a
+#                   MySQL service here; Airflow simply joins that network and
+#                   reaches MySQL by its container name: mysql-8.0.36:3306
+#
+# One-time prerequisite (scripts/setup.ps1 or `make network` does this):
+#     docker network create elt_mysql_net
+#     docker network connect elt_mysql_net mysql-8.0.36
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Target data warehouse
+  # ---------------------------------------------------------------------------
   de_psql:
     image: postgres:14-alpine
     container_name: de_psql
@@ -8,7 +31,7 @@
       POSTGRES_PASSWORD: admin
       POSTGRES_DB: postgres
     ports:
-      - "5433:5432"
+      - "5433:5432"          # from your laptop: localhost:5433 (DBeaver, psql...)
     volumes:
       - de_psql_data:/var/lib/postgresql/data
       - ./include/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -18,6 +41,34 @@
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    networks:
+      - airflow              # same network as Airflow -> reachable as de_psql:5432
+
+  # ---------------------------------------------------------------------------
+  # Attach every Airflow component that may talk to MySQL to the external
+  # network. Lists of networks are MERGED with Astro's generated file, so each
+  # service stays on `airflow` too.
+  #   scheduler     -> runs the tasks (LocalExecutor)          [needs MySQL]
+  #   dag-processor -> parses DAG files                         [harmless]
+  #   triggerer     -> runs deferrable sensors/triggers         [may need it]
+  #   api-server    -> UI "Test connection" button              [nice to have]
+  # ---------------------------------------------------------------------------
+  scheduler:
+    networks:
+      - elt_mysql_net
+  dag-processor:
+    networks:
+      - elt_mysql_net
+  triggerer:
+    networks:
+      - elt_mysql_net
+  api-server:
+    networks:
+      - elt_mysql_net
+
+networks:
+  elt_mysql_net:
+    external: true           # created outside compose; never deleted by `astro dev kill`
 
 volumes:
   de_psql_data:

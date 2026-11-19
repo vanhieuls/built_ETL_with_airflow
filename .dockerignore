@@ -6,3 +6,8 @@ logs/
 .venv
 airflow.db
 airflow.cfg
+archive/
+dataset/
+load_dataset_into_mysql/
+scripts/
+include/landing/

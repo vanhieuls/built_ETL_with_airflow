@@ -12,3 +12,6 @@ airflow.cfg
 airflow.db
 .astro/*.local.yml
 .astro/*.local.yaml
+
+# DAG 06 landing zone: keep the folders, not the data files
+include/landing/**/*.csv

@@ -1,0 +1,12 @@
+olist_postgres:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      threads: 4
+      host: de_psql
+      port: 5432
+      user: admin
+      password: admin
+      dbname: postgres
+      schema: warehouse

@@ -1,8 +1,6 @@
-﻿# Astro Runtime includes the following pre-installed providers packages: https://www.astronomer.io/docs/astro/runtime-image-architecture#provider-packages
+# Extra Python packages installed on top of the Astro Runtime image.
+# Astro Runtime already ships Airflow + common providers (postgres, common-sql,
+# standard...): https://www.astronomer.io/docs/runtime/runtime-image-architecture
+apache-airflow-providers-mysql>=6.0.0   # MySqlHook + mysqlclient driver
+apache-airflow-providers-postgres>=6.0.0
 pandas>=2.2.0
-apache-airflow-providers-mysql
-google-api-python-client
-Unidecode
-openpyxl
-apache-airflow-providers-celery>=3.3.0
-apache-airflow-providers-postgres

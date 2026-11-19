@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: staging
+    database: postgres
+    schema: staging
+    tables:
+      - name: customers
+      - name: orders
+      - name: order_items
+      - name: payments
+      - name: products
+      - name: sellers
+      - name: order_reviews
+      - name: geolocation
+      - name: product_category_name_translation

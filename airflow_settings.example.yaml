@@ -1,0 +1,52 @@
+# =============================================================================
+# Local-only Airflow objects. `astro dev start` (and `astro dev object import`)
+# loads this file into the metadata DB: Admin > Connections / Pools / Variables.
+# This file is gitignored -> see airflow_settings.example.yaml for a template.
+# =============================================================================
+airflow:
+  connections:
+    # Your EXISTING MySQL container. Reachable by name because the Airflow
+    # containers join the external Docker network `elt_mysql_net`.
+    - conn_id: mysql_olist
+      conn_type: mysql
+      conn_host: mysql-8.0.36
+      conn_schema: olist
+      conn_login: root
+      conn_password: root
+      conn_port: 3306
+      conn_extra:
+        charset: utf8mb4
+
+    # The warehouse (service `de_psql` in docker-compose.override.yml), on the
+    # same `airflow` network -> container port 5432 (NOT the host port 5433).
+    - conn_id: postgres_dwh
+      conn_type: postgres
+      conn_host: de_psql
+      conn_schema: postgres
+      conn_login: admin
+      conn_password: admin
+      conn_port: 5432
+      conn_extra:
+
+    # Filesystem connection used by FileSensor: base path of the landing zone.
+    - conn_id: fs_landing
+      conn_type: fs
+      conn_host:
+      conn_schema:
+      conn_login:
+      conn_password:
+      conn_port:
+      conn_extra:
+        path: /usr/local/airflow/include/landing
+
+  pools:
+    - pool_name: mysql_extract_pool
+      pool_slot: 2
+      pool_description: Max concurrent extractions hitting the source MySQL
+    - pool_name: postgres_load_pool
+      pool_slot: 4
+      pool_description: Max concurrent heavy queries on the warehouse
+
+  variables:
+    - variable_name: olist_elt_config
+      variable_value: '{"chunk_size": 50000, "environment": "local", "owner_email": "data-team@example.com"}'
